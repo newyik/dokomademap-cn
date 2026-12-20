@@ -15,7 +15,7 @@
     theme: "auto", // auto | dark | light
   };
 
-  // Model 3 Long Range Dual Motor (LRW3F7EK9TC939131) usable reference: 75 kWh @ 600 km
+  // Model 3 Long Range Dual Motor usable reference: 75 kWh @ 600 km
   const BASE_USABLE_WH = 75000.0;
   const BASE_FULL_KM = 600.0;
   const CLIMB_WH_PER_M = 6.0;
@@ -27,6 +27,268 @@
     dark: "https://tiles.openfreemap.org/styles/dark",
     light: "https://tiles.openfreemap.org/styles/positron",
   };
+
+  // 按站点 ID 匹配，更新站点数据或调整排序后仍可使用。
+  const stationJa = {
+    "7800": "横浜・本牧",
+    "7810": "横須賀",
+    "10775": "浦安・東野",
+    "10774": "那覇・天久",
+    "10776": "大田区・上池台",
+    "10779": "西宮・芦原町",
+    "10777": "府中・西府町",
+    "10778": "常滑・虹の丘",
+    "5677": "柏の葉",
+    "10836": "藤沢・稲荷",
+    "8051": "南紀",
+    "8595": "りんくう泉南",
+    "8174": "高山",
+    "8139": "茅ヶ崎",
+    "10954": "高崎・棟高町",
+    "8130": "名古屋・北",
+    "8597": "堺",
+    "8593": "山口",
+    "8680": "小田原・中里",
+    "8682": "八王子",
+    "8686": "帯広",
+    "8830": "出雲",
+    "11400": "府中町・大須",
+    "11398": "世田谷区・玉川",
+    "11518": "江戸川区・臨海町",
+    "11515": "釧路・海運",
+    "11519": "船橋・浜町",
+    "11523": "本巣・三橋",
+    "11517": "墨田区",
+    "11522": "福岡・香椎浜",
+    "11520": "川崎・子母口",
+    "11521": "岡崎・戸崎町外山",
+    "9141": "遠州森町",
+    "11815": "土浦",
+    "11699": "津",
+    "11816": "下関・椋野町",
+    "11829": "佐賀・大和町尼寺",
+    "8684": "酒田",
+    "9690": "苫小牧",
+    "9694": "東久留米",
+    "9647": "熱海・網代",
+    "9625": "さいたま・浦和美園",
+    "9691": "福岡・西",
+    "11516": "伊達・堂ノ内",
+    "10034": "秋田",
+    "10226": "成田空港",
+    "7612": "東京・蘆花公園",
+    "7791": "東京・池袋",
+    "7304": "川崎・東名川崎",
+    "3950": "神戸・御影",
+    "8053": "大阪・鶴見",
+    "8068": "横浜・港北",
+    "8145": "仙台・宮城野",
+    "10433": "京都・山科区音羽前田町",
+    "8093": "東京・秋葉原",
+    "8681": "横浜・町田",
+    "8590": "東京・下丸子",
+    "8683": "東京・高輪",
+    "7962": "東京・杉並",
+    "9693": "東京・駒沢",
+    "579": "東京・丸の内",
+    "1593": "名古屋・名城",
+    "2413": "名古屋・星が丘",
+    "6022": "東京・八重洲",
+    "2342": "大阪・豊中",
+    "2123": "東京・東京ベイ",
+    "3261": "東京・赤坂",
+    "6957": "名古屋・神宮",
+    "3777": "東京・日比谷",
+    "4373": "大阪・扇町",
+    "6393": "さいたま・与野",
+    "6454": "東京・有明",
+    "7110": "福岡・博多駅南",
+    "5046": "東京・調布",
+    "4858": "京都・四条",
+    "3657": "大阪・天王寺",
+    "7154": "東京・千住",
+    "7331": "神戸・三宮",
+    "7353": "東京・豊玉",
+    "7712": "東京・六本木P2",
+    "6564": "横浜・みなとみらい",
+    "6710": "大阪・上本町",
+    "429": "東京・お台場",
+    "784": "盛岡",
+    "810": "倉敷",
+    "889": "長野",
+    "890": "浜松",
+    "1008": "高崎",
+    "1032": "福岡",
+    "6723": "三郷",
+    "1304": "佐野",
+    "1446": "御殿場",
+    "2291": "広島",
+    "1719": "木更津",
+    "2019": "鳴門",
+    "7686": "大分",
+    "2608": "川口",
+    "783": "仙台",
+    "6060": "宮崎",
+    "6059": "東京・板橋前野",
+    "3499": "函館",
+    "6082": "鹿児島",
+    "6793": "鶴ヶ島",
+    "3478": "伊賀",
+    "3631": "熊本",
+    "3700": "大津",
+    "6108": "静岡",
+    "6937": "秦野",
+    "6908": "貝塚",
+    "3498": "松戸",
+    "6789": "福岡・中洲川端",
+    "6955": "千葉・海浜幕張",
+    "6861": "浜松・市野",
+    "3532": "東京・代官山",
+    "6896": "横浜・青葉",
+    "4023": "札幌・大通",
+    "3968": "山形",
+    "3723": "新潟",
+    "3951": "郡山",
+    "6956": "軽井沢",
+    "3736": "鳥取",
+    "3887": "つくば",
+    "4042": "福井",
+    "3977": "高知",
+    "3929": "金沢",
+    "6221": "岡山",
+    "6954": "さいたま・大宮",
+    "7041": "名古屋・南大高",
+    "7281": "青森",
+    "4418": "高松",
+    "6453": "ひたちなか",
+    "4147": "富山",
+    "5500": "松山",
+    "336": "横浜",
+    "7107": "宇都宮",
+    "7414": "三重・川越",
+    "7282": "松本",
+    "4374": "川崎",
+    "6448": "橋本",
+    "1472": "甲府",
+    "972": "岐阜・羽島",
+    "3300": "湘南",
+    "7243": "茨木",
+    "6341": "橿原",
+    "7323": "北九州",
+    "5045": "東京・新宿",
+    "5652": "焼津",
+    "7622": "那須",
+    "5952": "厚木",
+    "5737": "春日井",
+    "6514": "豊田",
+    "6516": "飯田",
+    "5967": "大井松田",
+    "5915": "富士川",
+    "6515": "高槻",
+    "6488": "多気",
+    "6513": "所沢",
+    "5808": "千葉・稲毛",
+    "7747": "名古屋・則武",
+    "5946": "伊丹・昆陽",
+    "5666": "神戸・北",
+    "5831": "東京・世田谷砧"
+  };
+  const prefectureJa = {
+    "hokkaido": "北海道",
+    "aomori": "青森県",
+    "iwate": "岩手県",
+    "miyagi": "宮城県",
+    "akita": "秋田県",
+    "yamagata": "山形県",
+    "fukushima": "福島県",
+    "ibaraki": "茨城県",
+    "tochigi": "栃木県",
+    "gunma": "群馬県",
+    "saitama": "埼玉県",
+    "chiba": "千葉県",
+    "tokyo": "東京都",
+    "kanagawa": "神奈川県",
+    "niigata": "新潟県",
+    "toyama": "富山県",
+    "ishikawa": "石川県",
+    "fukui": "福井県",
+    "yamanashi": "山梨県",
+    "nagano": "長野県",
+    "gifu": "岐阜県",
+    "shizuoka": "静岡県",
+    "aichi": "愛知県",
+    "mie": "三重県",
+    "shiga": "滋賀県",
+    "kyoto": "京都府",
+    "osaka": "大阪府",
+    "hyogo": "兵庫県",
+    "nara": "奈良県",
+    "wakayama": "和歌山県",
+    "tottori": "鳥取県",
+    "shimane": "島根県",
+    "okayama": "岡山県",
+    "hiroshima": "広島県",
+    "yamaguchi": "山口県",
+    "tokushima": "徳島県",
+    "kagawa": "香川県",
+    "ehime": "愛媛県",
+    "kochi": "高知県",
+    "fukuoka": "福岡県",
+    "saga": "佐賀県",
+    "nagasaki": "長崎県",
+    "kumamoto": "熊本県",
+    "oita": "大分県",
+    "miyazaki": "宮崎県",
+    "kagoshima": "鹿児島県",
+    "okinawa": "沖縄県"
+  };
+  const placeJa = new Map(Object.entries({
+    adachi: "足立区", arakawa: "荒川区", chiba: "千葉市", chiyoda: "千代田区",
+    chuo: "中央区", edogawa: "江戸川区", funabashi: "船橋市", gotemba: "御殿場市",
+    katsushika: "葛飾区", kawasaki: "川崎市", matsudo: "松戸市", minato: "港区",
+    misato: "三郷市", ota: "大田区", shibuya: "渋谷区", shiroi: "白井市",
+    sumida: "墨田区", taito: "台東区", yamanakako: "山中湖村", ome: "青梅市",
+    shinjuku: "新宿区", bunkyo: "文京区", koto: "江東区", shinagawa: "品川区",
+    meguro: "目黒区", setagaya: "世田谷区", nakano: "中野区", suginami: "杉並区",
+    toshima: "豊島区", kita: "北区", itabashi: "板橋区", nerima: "練馬区",
+    "chuo street": "中央通り", "joban expressway": "常磐自動車道",
+    "route 4 shinjuku line": "首都高速4号新宿線", "showa dori": "昭和通り",
+    "lake yamanaka fujiyoshida cycling road": "山中湖富士吉田自転車道",
+    "messe-odori avenue": "メッセ大通り", "meiji-dori avenue": "明治通り",
+    "otakebashi dori": "尾竹橋通り", "kampachi dori": "環八通り",
+    "susono bypass": "裾野バイパス", "kioroshi-kaido": "木下街道",
+    "tokyo kanjo": "東京環状", "yoshino kaido": "吉野街道",
+    "tesla supercharger": "テスラ スーパーチャージャー", costco: "コストコ",
+    "hello cycling": "ハローサイクリング", "shitaya 3-chome": "下谷三丁目",
+  }));
+  const latinKey = value => value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+  function japanesePlace(value, prefecture = false) {
+    if (!value) return value;
+    const key = latinKey(value);
+    if (prefecture || key.endsWith(" prefecture")) {
+      const k = key.replace(/ prefecture$/, "");
+      return Object.hasOwn(prefectureJa, k) ? prefectureJa[k] : value;
+    }
+    const parking = key.match(/^parking(?: lot)?(?: (\d+))?$/);
+    if (parking) return parking[1] ? `第${parking[1]}駐車場` : "駐車場";
+    const route = key.match(/^national (?:highway )?route (\d+)$/);
+    if (route) return `国道${route[1]}号`;
+    return placeJa.get(key) || value;
+  }
+
+  function localizeStation(x) {
+    const alias = x.name.replace(/,\s*Japan\s*-?\s*/, " · ").replace(/\s·\s$/, "");
+    return { ...x, name: stationJa[x.id] || alias, alias, state: Number(x.id) === 11400 ? "広島県" : japanesePlace(x.state, true) };
+  }
+
+  function localizeMapLabels() {
+    for (const layer of map.getStyle().layers) {
+      const field = layer.layout?.["text-field"];
+      if (layer.type !== "symbol" || !JSON.stringify(field || "").includes('"name:latin"')) continue;
+      map.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", "name:ja"],
+        ["get", "name:nonlatin"], ["get", "name"], ["get", "name:latin"]]);
+    }
+  }
 
   const state = loadState();
   let map = null;
@@ -689,7 +951,7 @@
       updateFerryLayer(goUsed, budgetWh);
       const reachableScCount = updateSuperchargerLayer(goUsed, budgetWh);
       document.getElementById("sc-name").textContent = sc.name;
-      const locParts = [sc.state, sc.city].filter(Boolean).join(" · ");
+      const locParts = [sc.state, sc.type === "nacs" ? sc.city : null].filter(Boolean).join(" · ");
       document.getElementById("sc-meta").textContent =
         `${locParts ? locParts + " · " : ""}${sc.stalls || "?"} 桩 · ${sc.kw || "?"} kW`;
       document.getElementById("metric-kwh").textContent = `${(budgetWh / 1000.0).toFixed(1)} kWh`;
@@ -1602,12 +1864,12 @@
     }
     // 2. Check Superchargers
     for (const s of superchargers) {
-      if (s.name.toLowerCase().includes(q) || s.city.toLowerCase().includes(q)) {
+      if (s.name.toLowerCase().includes(q) || (s.city || "").toLowerCase().includes(q) || s.alias.toLowerCase().includes(q)) {
         return { name: s.name, lat: s.lat, lon: s.lon };
       }
     }
     // 3. Fallback to OpenStreetMap Nominatim Japan search
-    const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=jp&limit=1&accept-language=zh-CN,ja,en&q=${encodeURIComponent(query.trim())}`;
+    const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=jp&limit=1&accept-language=ja,zh-CN,en&q=${encodeURIComponent(query.trim())}`;
     const resp = await fetch(url);
     if (!resp.ok) return null;
     const arr = await resp.json();
@@ -2805,7 +3067,7 @@
     const fmtNum = (n) => Math.round(n || 0).toLocaleString("zh-CN");
     const fmtDur = (m) => (m == null ? "—" : m >= 60 ? `${Math.floor(m / 60)} 小时 ${m % 60} 分` : `${m} 分钟`);
     const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const tripTitle = (t) => `${t.from || "未知地点"} → ${t.to || "未知地点"}`;
+    const tripTitle = (t) => `${japanesePlace(t.from) || "未知地点"} → ${japanesePlace(t.to) || "未知地点"}`;
     const tripMeta = (t) => {
       const parts = [fmtDay(t.start), `${t.distance_km ?? "—"} km`, fmtDur(t.duration_min)];
       if (t.soc_start != null && t.soc_end != null) parts.push(`电量 ${t.soc_start}→${t.soc_end}%`);
@@ -3283,8 +3545,8 @@
       }
       fpTitleEl.textContent = `${periodLabel(currentPeriod)} · 已探索约 ${fmtNum(d.area_km2)} km²`;
       const tags = [];
-      (d.prefectures || []).forEach((p) => tags.push(p));
-      (d.cities || []).forEach((c) => { if (!tags.includes(c)) tags.push(c); });
+      (d.prefectures || []).forEach((p) => tags.push(japanesePlace(p, true)));
+      (d.cities || []).forEach((c) => { const name = japanesePlace(c); if (!tags.includes(name)) tags.push(name); });
       const parts = [`${fmtNum(d.drive_count)} 段行程`, `${fmtNum(d.total_distance_km)} km`];
       if ((d.prefectures || []).length) parts.push(`${d.prefectures.length} 个都道府县`);
       fpMetaEl.innerHTML = esc(parts.join(" · ")) + (tags.length ? ` <span class="fp-more">${fpPlacesOpen ? "收起地名 ▴" : "看地名 ▾"}</span>` : "");
@@ -3687,7 +3949,7 @@
       }
       for (const s of superchargers) {
         if (matches.length >= 7) break;
-        if (s.name.toLowerCase().includes(q) || s.city.toLowerCase().includes(q)) {
+        if (s.name.toLowerCase().includes(q) || (s.city || "").toLowerCase().includes(q) || s.alias.toLowerCase().includes(q)) {
           matches.push({ name: s.name, sub: "超级充电站", lat: s.lat, lon: s.lon });
         }
       }
@@ -3928,10 +4190,7 @@
         fetch("data/superchargers.json").then((r) => r.json()),
         fetch("data/nacs_chargers.json").then((r) => r.json()).catch(() => []),
       ]);
-      superchargers = scData.map((x) => ({
-        ...x,
-        name: x.name.replace(/,\s*Japan\s*-?\s*/, " · ").replace(/\s·\s$/, ""),
-      }));
+      superchargers = scData.map(localizeStation);
       nacsChargers = nacsData;
 
       // 2. Start loading heavy graph + landgrid in background (with IndexedDB cache)
@@ -4054,6 +4313,7 @@
       );
 
       map.on("style.load", () => {
+        localizeMapLabels();
         setupMapLayers();
         // 换配色会重载底图，行程线要重新画上
         if (window.__redrawTrips) window.__redrawTrips();
