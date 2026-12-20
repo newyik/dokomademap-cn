@@ -2780,20 +2780,27 @@
       return resp.json();
     };
 
-    const fmtDay = (iso) => {
-      const d = new Date(iso);
-      const today = new Date();
-      const y = new Date(); y.setDate(today.getDate() - 1);
-      const hm = d.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
-      if (d.toDateString() === today.toDateString()) return `今天 ${hm}`;
-      if (d.toDateString() === y.toDateString()) return `昨天 ${hm}`;
-      const yr = d.getFullYear() !== today.getFullYear() ? `${d.getFullYear()}年` : "";
-      return `${yr}${d.getMonth() + 1}月${d.getDate()}日 ${hm}`;
+    // TeslaMate 返回无时区的 UTC 时间。日本全年 UTC+9，平移后只用 UTC 方法读取日历字段。
+    const japanCalendar = (iso) => {
+      if (!iso) return null;
+      const stamp = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(iso) ? iso : iso + "Z";
+      const ms = Date.parse(stamp);
+      return Number.isFinite(ms) ? new Date(ms + 9 * 3600000) : null;
+    };
+    const fmtDay = (iso, now = new Date().toISOString()) => {
+      const d = japanCalendar(iso);
+      if (!d) return "时间未知";
+      const today = japanCalendar(now);
+      const days = Math.floor(today.getTime() / 86400000) - Math.floor(d.getTime() / 86400000);
+      const hm = d.toISOString().slice(11, 16);
+      if (days === 0) return `今天 ${hm}`;
+      if (days === 1) return `昨天 ${hm}`;
+      const yr = d.getUTCFullYear() !== today.getUTCFullYear() ? `${d.getUTCFullYear()}年` : "";
+      return `${yr}${d.getUTCMonth() + 1}月${d.getUTCDate()}日 ${hm}`;
     };
     const fmtDateOnly = (iso) => {
-      if (!iso) return "";
-      const d = new Date(iso);
-      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+      const d = japanCalendar(iso);
+      return d ? `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日` : "";
     };
     const fmtNum = (n) => Math.round(n || 0).toLocaleString("zh-CN");
     const fmtDur = (m) => (m == null ? "—" : m >= 60 ? `${Math.floor(m / 60)} 小时 ${m % 60} 分` : `${m} 分钟`);

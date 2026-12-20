@@ -213,13 +213,20 @@ def fetch_paths(cur, drive_ids, limit):
     return {k: downsample(v, limit) for k, v in paths.items()}
 
 
+# 仅隐藏不足 500 米且不超过 5 分钟的挪车。使用原始里程和时间，缺失数据保留。
+VISIBLE_DRIVE = """
+    (d.distance >= 0 AND d.distance < 0.5
+     AND d.end_date - d.start_date BETWEEN INTERVAL '0 seconds' AND INTERVAL '5 minutes') IS NOT TRUE
+"""
+
+
 def fetch_available_periods(cur):
     """查出数据库里有行程或充电记录的所有年月（按日本时间 JST 归类，最新在前）。"""
     cur.execute(
-        """
+        f"""
         SELECT DISTINCT to_char(start_date AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Tokyo', 'YYYY-MM') AS ym
         FROM (
-          SELECT start_date FROM drives WHERE car_id = %s AND end_date IS NOT NULL
+          SELECT start_date FROM drives d WHERE car_id = %s AND end_date IS NOT NULL AND {VISIBLE_DRIVE}
           UNION ALL
           SELECT start_date FROM charging_processes WHERE car_id = %s AND end_date IS NOT NULL
         ) t
@@ -252,7 +259,7 @@ def fetch_stats(period_str="all"):
                   COALESCE(MAX(d.distance), 0)
                 FROM drives d
                 JOIN cars c ON c.id = d.car_id
-                WHERE d.car_id = %s AND d.end_date IS NOT NULL {d_sql}
+                WHERE d.car_id = %s AND d.end_date IS NOT NULL AND {VISIBLE_DRIVE} {d_sql}
                 """,
                 [CAR_ID] + d_args,
             )
@@ -302,13 +309,13 @@ def fetch_drives(limit, offset=0, period_str="all"):
     try:
         with conn.cursor() as cur:
             cur.execute(
-                f"SELECT COUNT(*) FROM drives d WHERE d.car_id = %s AND d.end_date IS NOT NULL {d_sql}",
+                f"SELECT COUNT(*) FROM drives d WHERE d.car_id = %s AND d.end_date IS NOT NULL AND {VISIBLE_DRIVE} {d_sql}",
                 [CAR_ID] + d_args,
             )
             total = int((cur.fetchone() or (0,))[0] or 0)
             cur.execute(
                 f"SELECT {DRIVE_COLUMNS} {DRIVE_JOINS} "
-                f"WHERE d.car_id = %s AND d.end_date IS NOT NULL {d_sql} "
+                f"WHERE d.car_id = %s AND d.end_date IS NOT NULL AND {VISIBLE_DRIVE} {d_sql} "
                 "ORDER BY d.start_date DESC LIMIT %s OFFSET %s",
                 [CAR_ID] + d_args + [limit, offset],
             )
@@ -352,7 +359,10 @@ def fetch_footprint(period_str="all"):
                 WHERE p.car_id = %s
                   AND p.latitude IS NOT NULL
                   AND p.longitude IS NOT NULL
-                  AND p.drive_id IS NOT NULL
+                  AND EXISTS (
+                    SELECT 1 FROM drives d WHERE d.id = p.drive_id
+                      AND d.car_id = p.car_id AND {VISIBLE_DRIVE}
+                  )
                   {p_sql}
                 GROUP BY gx, gy
                 """,
@@ -365,7 +375,7 @@ def fetch_footprint(period_str="all"):
                 f"""
                 SELECT COUNT(*), COALESCE(SUM(d.distance), 0)
                 FROM drives d
-                WHERE d.car_id = %s AND d.end_date IS NOT NULL {d_sql}
+                WHERE d.car_id = %s AND d.end_date IS NOT NULL AND {VISIBLE_DRIVE} {d_sql}
                 """,
                 [CAR_ID] + d_args,
             )
@@ -375,7 +385,7 @@ def fetch_footprint(period_str="all"):
                 f"""
                 SELECT d.id
                 FROM drives d
-                WHERE d.car_id = %s AND d.end_date IS NOT NULL {d_sql}
+                WHERE d.car_id = %s AND d.end_date IS NOT NULL AND {VISIBLE_DRIVE} {d_sql}
                 ORDER BY d.start_date DESC
                 LIMIT %s
                 """,
@@ -393,7 +403,7 @@ def fetch_footprint(period_str="all"):
                   NULLIF(TRIM(COALESCE(NULLIF(a.city, ''), a.county)), '')
                 FROM drives d
                 JOIN addresses a ON a.id IN (d.start_address_id, d.end_address_id)
-                WHERE d.car_id = %s AND d.end_date IS NOT NULL {d_sql}
+                WHERE d.car_id = %s AND d.end_date IS NOT NULL AND {VISIBLE_DRIVE} {d_sql}
                 """,
                 [CAR_ID] + d_args,
             )
@@ -404,7 +414,7 @@ def fetch_footprint(period_str="all"):
                   NULLIF(TRIM(COALESCE(NULLIF(a.city, ''), a.county)), '')
                 FROM drives d
                 JOIN addresses a ON a.id IN (d.start_address_id, d.end_address_id)
-                WHERE d.car_id = %s AND d.end_date IS NOT NULL {d_sql}
+                WHERE d.car_id = %s AND d.end_date IS NOT NULL AND {VISIBLE_DRIVE} {d_sql}
                 """,
                 [CAR_ID] + d_args,
             )
